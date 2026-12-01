@@ -17,7 +17,6 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
   const [envManaged, setEnvManaged] = useState<boolean>(false);
   const [requiresSetupKey, setRequiresSetupKey] = useState<boolean>(false);
   const [checkingStatus, setCheckingStatus] = useState<boolean>(false);
-  const [statusError, setStatusError] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,14 +26,15 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
       setPassword('');
       setSetupKey('');
       setHasError(false);
-      setStatusError(false);
       return;
     }
 
     let cancelled = false;
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 6000);
+
     setCheckingStatus(true);
-    setStatusError(false);
-    fetch('/api/dev/status')
+    fetch('/api/dev/status', { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Status error'))))
       .then((data: { configured?: boolean; envManaged?: boolean; requiresSetupKey?: boolean }) => {
         if (!cancelled) {
@@ -47,18 +47,15 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
         if (!cancelled) {
           setConfigured(true);
           setRequiresSetupKey(false);
-          setStatusError(true);
         }
       })
       .finally(() => {
+        clearTimeout(abortTimer);
         if (!cancelled) {
           setCheckingStatus(false);
+          setTimeout(() => inputRef.current?.focus(), 20);
         }
       });
-
-    const timer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 30);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -68,7 +65,8 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      clearTimeout(abortTimer);
+      controller.abort();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -132,7 +130,7 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
             }}
             placeholder="Código único de primeiro acesso"
             autoComplete="off"
-            disabled={loading || checkingStatus || statusError}
+            disabled={loading || checkingStatus}
             className="w-full mb-3 px-4 py-3 rounded-xl bg-white text-gray-900 placeholder-gray-400 shadow-2xl outline-none border-2 border-transparent focus:border-[#64B5F6]"
           />
         )}
@@ -148,7 +146,7 @@ export const SecretAuthModal: React.FC<SecretAuthModalProps> = ({
           autoComplete={configured ? 'current-password' : 'new-password'}
           minLength={configured ? 1 : requiresSetupKey ? 8 : 4}
           maxLength={128}
-          disabled={loading || checkingStatus || statusError}
+          disabled={loading || checkingStatus}
           className={`w-full px-4 py-3 rounded-xl bg-white text-gray-900 placeholder-gray-400 shadow-2xl outline-none border-2 transition-all ${
             hasError
               ? 'border-red-500 ring-2 ring-red-500/30'
