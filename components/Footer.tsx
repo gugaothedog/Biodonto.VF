@@ -1,11 +1,10 @@
 import React from 'react';
 
 interface FooterProps {
-  onSecretTrigger: () => void;
   logoUrl?: string;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSecretTrigger, logoUrl }) => {
+export const Footer: React.FC<FooterProps> = ({ logoUrl }) => {
   return (
     <footer className="bg-gray-900 text-gray-400 py-16 border-t border-gray-800">
       <div className="container mx-auto px-4">
@@ -41,23 +40,10 @@ export const Footer: React.FC<FooterProps> = ({ onSecretTrigger, logoUrl }) => {
             <p>&copy; {new Date().getFullYear()} Todos os direitos reservados.</p>
           </div>
         </div>
-        
+
         <div className="mt-12 pt-8 border-t border-gray-800 text-center text-xs opacity-40">
           Cuidando do sorriso de adultos e crianças com tecnologia e humanização. <br />
-          Atendimento humanizado e{' '}
-          <button
-            type="button"
-            onClick={onSecretTrigger}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              onSecretTrigger();
-            }}
-            className="bg-transparent border-0 p-0 m-0 font-inherit text-inherit cursor-default select-none focus:outline-none"
-            tabIndex={-1}
-            aria-hidden="true"
-          >
-            protocolos rigorosos.
-          </button>
+          Atendimento humanizado e protocolos rigorosos.
         </div>
       </div>
     </footer>

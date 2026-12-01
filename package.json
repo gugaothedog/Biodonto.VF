@@ -4,19 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx local-server.ts",
+    "dev": "vite",
     "build": "vite build",
-    "start": "tsx local-server.ts",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@types/express": "^5.0.6",
-    "express": "^5.3.0",
     "lucide-react": "^0.563.0",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "tsx": "^4.23.15",
-    "@vercel/blob": "^2.3.0"
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

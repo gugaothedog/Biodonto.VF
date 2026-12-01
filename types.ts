@@ -26,8 +26,8 @@ export interface SiteConfig {
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   images: {
-    logoUrl: '',
-    faviconUrl: '',
+    logoUrl: '/logo.png',
+    faviconUrl: '/favicon.png',
     heroBackground:
       'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=2000',
     aboutImage:
@@ -36,7 +36,6 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   team: [
     { id: '1', name: 'Dra. Mily', role: 'Biomedicina & Estética' },
     { id: '2', name: 'Dr. Anderson', role: 'Implantodontia' },
-    { id: '3', name: 'Dr. Ramon', role: 'Implantodontista' },
     { id: '4', name: 'Chaiane', role: 'Assistente Odontológica' },
     { id: '5', name: 'Luiz Gustavo', role: 'T.I' },
   ],

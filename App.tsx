@@ -8,18 +8,11 @@ import { Features } from './components/Features';
 import { Reviews } from './components/Reviews';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { SecretAuthModal } from './components/SecretAuthModal';
-import { DeveloperPanel } from './components/DeveloperPanel';
-import { DEFAULT_SITE_CONFIG, SiteConfig } from './types';
+import { DEFAULT_SITE_CONFIG } from './types';
 import { MessageCircle } from 'lucide-react';
 
 const App: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [devPanelOpen, setDevPanelOpen] = useState(false);
-  const [devToken, setDevToken] = useState<string | null>(null);
-  const [envManagedAuth, setEnvManagedAuth] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,97 +22,21 @@ const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    fetch('/api/site-config')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('API unavailable'))))
-      .catch(() => fetch('/site-config.json').then((res) => (res.ok ? res.json() : null)))
-      .then((data: SiteConfig | null) => {
-        if (active && data && data.images && Array.isArray(data.team) && Array.isArray(data.hours)) {
-          setSiteConfig(data);
-        }
-      })
-      .catch(() => {
-        // Fallback to default config if offline
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    const faviconUrl = siteConfig.images.faviconUrl?.trim();
-    const existingLinks = document.querySelectorAll('link[data-biodonto-favicon="true"]');
-    existingLinks.forEach((el) => el.remove());
-
-    if (!faviconUrl) return;
-
-    const iconLink = document.createElement('link');
-    iconLink.rel = 'icon';
-    iconLink.href = faviconUrl;
-    iconLink.setAttribute('data-biodonto-favicon', 'true');
-    document.head.appendChild(iconLink);
-
-    const appleLink = document.createElement('link');
-    appleLink.rel = 'apple-touch-icon';
-    appleLink.href = faviconUrl;
-    appleLink.setAttribute('data-biodonto-favicon', 'true');
-    document.head.appendChild(appleLink);
-  }, [siteConfig.images.faviconUrl]);
-
-  const handleSecretTrigger = () => {
-    if (devToken) {
-      setDevPanelOpen(true);
-    } else {
-      setAuthModalOpen(true);
-    }
-  };
-
-  const handleAuthenticated = (token: string, envManaged: boolean) => {
-    setDevToken(token);
-    setEnvManagedAuth(envManaged);
-    setAuthModalOpen(false);
-    setDevPanelOpen(true);
-  };
-
-  const handleLogout = () => {
-    setDevToken(null);
-    setDevPanelOpen(false);
-  };
-
   return (
     <div className="relative min-h-screen">
-      <Header scrolled={scrolled} logoUrl={siteConfig.images.logoUrl} />
-      
+      <Header scrolled={scrolled} logoUrl={DEFAULT_SITE_CONFIG.images.logoUrl} />
+
       <main>
-        <Hero backgroundImage={siteConfig.images.heroBackground} />
+        <Hero backgroundImage={DEFAULT_SITE_CONFIG.images.heroBackground} />
         <Specialties />
-        <About aboutImage={siteConfig.images.aboutImage} />
+        <About aboutImage={DEFAULT_SITE_CONFIG.images.aboutImage} />
         <Features />
-        <Team team={siteConfig.team} />
+        <Team team={DEFAULT_SITE_CONFIG.team} />
         <Reviews />
-        <Contact hours={siteConfig.hours} />
+        <Contact hours={DEFAULT_SITE_CONFIG.hours} />
       </main>
 
-      <Footer onSecretTrigger={handleSecretTrigger} logoUrl={siteConfig.images.logoUrl} />
-
-      <SecretAuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthenticated={handleAuthenticated}
-      />
-
-      {devToken && (
-        <DeveloperPanel
-          isOpen={devPanelOpen}
-          token={devToken}
-          envManaged={envManagedAuth}
-          config={siteConfig}
-          onClose={() => setDevPanelOpen(false)}
-          onLogout={handleLogout}
-          onConfigSaved={(updated) => setSiteConfig(updated)}
-        />
-      )}
+      <Footer logoUrl={DEFAULT_SITE_CONFIG.images.logoUrl} />
 
       {/* Floating WhatsApp Button */}
       <a
